@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "name": "Greek Salad",
+    "description": "Fresh Greek salad with feta cheese",
+    "price": 12,
+    "category": "Salad",
+    "image": "food_1.png"
+  },
+  {
+    "id": 2,
+    "name": "Veg Salad",
+    "description": "Healthy vegetable salad",
+    "price": 18,
+    "category": "Salad",
+    "image": "food_2.png"
+  },
+  {
+    "id": 3,
+    "name": "Clover Salad",
+    "description": "Special clover salad mix",
+    "price": 16,
+    "category": "Salad",
+    "image": "food_3.png"
+  },
+  {
+    "id": 4,
+    "name": "Chicken Salad",
+    "description": "Grilled chicken with fresh greens",
+    "price": 24,
+    "category": "Salad",
+    "image": "food_4.png"
+  },
+  {
+    "id": 5,
+    "name": "Lasagna Rolls",
+    "description": "Delicious lasagna rolls",
+    "price": 14,
+    "category": "Rolls",
+    "image": "food_5.png"
+  },
+  {
+    "id": 6,
+    "name": "Peri Peri Rolls",
+    "description": "Spicy peri peri rolls",
+    "price": 12,
+    "category": "Rolls",
+    "image": "food_6.png"
+  },
+  {
+    "id": 7,
+    "name": "Chicken Rolls",
+    "description": "Tender chicken rolls",
+    "price": 20,
+    "category": "Rolls",
+    "image": "food_7.png"
+  },
+  {
+    "id": 8,
+    "name": "Veg Rolls",
+    "description": "Fresh vegetable rolls",
+    "price": 15,
+    "category": "Rolls",
+    "image": "food_8.png"
+  },
+  {
+    "id": 9,
+    "name": "Ripple Ice Cream",
+    "description": "Creamy ripple ice cream",
+    "price": 14,
+    "category": "Deserts",
+    "image": "food_9.png"
+  },
+  {
+    "id": 10,
+    "name": "Fruit Ice Cream",
+    "description": "Fresh fruit ice cream",
+    "price": 22,
+    "category": "Deserts",
+    "image": "food_10.png"
+  },
+  {
+    "id": 11,
+    "name": "Margherita Pizza",
+    "description": "Classic Italian pizza with cheese",
+    "price": 25,
+    "category": "Pizza",
+    "image": "food_11.png"
+  },
+  {
+    "id": 12,
+    "name": "Pepperoni Pizza",
+    "description": "Spicy pepperoni pizza",
+    "price": 28,
+    "category": "Pizza",
+    "image": "food_12.png"
+  },
+  {
+    "id": "3c7b352a-002e-4086-ad74-90012ec63684",
+    "name": "Cheeseburger",
+    "description": "Delicious cheeseburger with fries",
+    "price": 16.99,
+    "category": "Burger",
+    "image": "food_13.png"
+  },
+  {
+    "id": "62157bef-b63e-497f-a0a9-0af1bf1feaf6",
+    "name": "pizza",
+    "description": "",
+    "price": 250,
+    "category": "Pizza",
+    "image": "food_14.png"
+  }
+]

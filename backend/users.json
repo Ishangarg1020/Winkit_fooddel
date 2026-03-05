@@ -1,0 +1,16 @@
+[
+  {
+    "id": "4c2431c9-d145-4c3f-a9de-9fe07642558d",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "password123",
+    "createdAt": "2026-03-01T19:10:39.069Z"
+  },
+  {
+    "id": "a60bf037-7141-4e4b-a39c-e25ca2197dab",
+    "name": "123456",
+    "email": "test@gmail.com",
+    "password": "1234",
+    "createdAt": "2026-03-01T19:13:34.570Z"
+  }
+]
