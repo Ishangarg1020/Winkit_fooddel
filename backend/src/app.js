@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+require("dotenv").config();
 const foodItemRoutes = require("./routes/fooditem.routes");
 const userRoutes = require("./routes/user.routes");
 
@@ -27,14 +28,21 @@ app.get("/api", (req, res) => {
         "DELETE /api/food-items/:id": "Delete food item by ID"
       },
       users: {
-        "POST /api/users": "Register new user",
+        "POST /api/users": "Register new user (multipart with optional profilePic)",
         "POST /api/users/login": "Login user",
-        "GET /api/users": "Get all users",
-        "GET /api/users/:id": "Get user by ID",
-        "PUT /api/users/:id": "Update user by ID",
-        "DELETE /api/users/:id": "Delete user by ID"
+        "POST /api/users/google": "Login/signup user via Google credential token",
+        "GET /api/users": "Get all users (JWT required)",
+        "GET /api/users/:id": "Get user by ID (JWT required)",
+        "PUT /api/users/:id": "Update user by ID (JWT required)",
+        "DELETE /api/users/:id": "Delete user by ID (JWT required)"
       }
     }
+  });
+});
+
+app.get("/api/config", (req, res) => {
+  res.json({
+    googleClientId: process.env.GOOGLE_CLIENT_ID || ""
   });
 });
 

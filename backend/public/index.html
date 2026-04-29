@@ -20,6 +20,7 @@
                 <button class="btn btn-outline" id="loginBtn">Login</button>
                 <button class="btn btn-primary" id="signupBtn">Sign Up</button>
                 <div class="user-info hidden" id="userInfo">
+                    <img id="userAvatar" class="user-avatar hidden" alt="Profile">
                     <span id="userName"></span>
                     <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
                 </div>
@@ -66,7 +67,7 @@
                         <textarea id="itemDescription" class="form-input" rows="3"></textarea>
                     </div>
                     <div class="form-group">
-                        <label for="itemPrice">Price ($)</label>
+                        <label for="itemPrice">Price (₹)</label>
                         <input type="number" id="itemPrice" class="form-input" step="0.01" required>
                     </div>
                     <div class="form-group">
@@ -128,6 +129,8 @@
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Login</button>
             </form>
+            <div class="auth-divider">OR</div>
+            <div id="googleLoginMount" class="google-login-mount"></div>
         </div>
     </div>
 
@@ -148,6 +151,10 @@
                 <div class="form-group">
                     <label for="signupPassword">Password</label>
                     <input type="password" id="signupPassword" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="signupProfilePic">Profile Picture (JPG, PNG, WEBP)</label>
+                    <input type="file" id="signupProfilePic" class="form-input" accept="image/png,image/jpeg,image/webp">
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
             </form>
@@ -170,7 +177,7 @@
                     <textarea id="editItemDescription" class="form-input" rows="3"></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="editItemPrice">Price ($)</label>
+                    <label for="editItemPrice">Price (₹)</label>
                     <input type="number" id="editItemPrice" class="form-input" step="0.01" required>
                 </div>
                 <div class="form-group">
@@ -195,6 +202,42 @@
     <!-- Toast Notification -->
     <div class="toast hidden" id="toast"></div>
 
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>🍔 WINKIT</h3>
+                <p>Your trusted platform for managing and delivering delicious food items. Quality and taste guaranteed in every bite.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#" data-page="home">Home</a>
+                <a href="#" data-page="add">Add Items</a>
+                <a href="#" data-page="manage">Manage Items</a>
+                <a href="#">Contact Us</a>
+            </div>
+            <div class="footer-section">
+                <h3>Categories</h3>
+                <a href="#">🍕 Pizza</a>
+                <a href="#">🍔 Burgers</a>
+                <a href="#">🥗 Salads</a>
+                <a href="#">🌯 Rolls</a>
+                <a href="#">🍰 Desserts</a>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <a href="#">Help Center</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">FAQ</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 WINKIT Food Delivery. All rights reserved. Made with ❤️</p>
+        </div>
+    </footer>
+
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,48 +1,77 @@
-const { readUsers, writeUsers } = require("../utils/file.util");
-const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
+const User = require("../models/user.model");
 
-// CREATE - Register new user
-exports.createUser = (req, res) => {
+const JWT_SECRET = process.env.JWT_SECRET || "change-this-secret-in-production";
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1d";
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
+const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
+
+const toUserResponse = (userDoc) => ({
+  id: userDoc._id,
+  name: userDoc.name,
+  email: userDoc.email,
+  profilePic: userDoc.profilePic,
+  authProvider: userDoc.authProvider,
+  lastLoginAt: userDoc.lastLoginAt,
+  loginCount: userDoc.loginCount,
+  createdAt: userDoc.createdAt,
+  updatedAt: userDoc.updatedAt
+});
+
+const signToken = (userDoc) => {
+  return jwt.sign(
+    {
+      id: userDoc._id,
+      email: userDoc.email,
+      name: userDoc.name
+    },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+};
+
+const recordSuccessfulLogin = async (userDoc) => {
+  userDoc.lastLoginAt = new Date();
+  userDoc.loginCount = (userDoc.loginCount || 0) + 1;
+  await userDoc.save();
+};
+
+exports.createUser = async (req, res) => {
   try {
-    const users = readUsers();
     const { name, email, password } = req.body;
 
-    // Validation
     if (!name || !email || !password) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        message: "Name, email, and password are required" 
+        message: "Name, email, and password are required"
       });
     }
 
-    // Check if email already exists
-    const existingUser = users.find(user => user.email === email);
+    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
     if (existingUser) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        message: "Email already registered" 
+        message: "Email already registered"
       });
     }
 
-    // Create new user with UUID
-    const newUser = {
-      id: crypto.randomUUID(),
-      name,
-      email,
-      password, // In production, hash this password!
-      createdAt: new Date().toISOString()
-    };
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const profilePic = req.file ? `/uploads/profiles/${req.file.filename}` : "";
 
-    users.push(newUser);
-    writeUsers(users);
-
-    // Don't send password back
-    const { password: _, ...userResponse } = newUser;
+    const user = await User.create({
+      name: name.trim(),
+      email: email.toLowerCase().trim(),
+      password: hashedPassword,
+      profilePic,
+      authProvider: "local"
+    });
 
     res.status(201).json({
       success: true,
       message: "User registered successfully",
-      data: userResponse
+      data: toUserResponse(user)
     });
   } catch (error) {
     res.status(500).json({
@@ -53,17 +82,13 @@ exports.createUser = (req, res) => {
   }
 };
 
-// READ - Get all users
-exports.getAllUsers = (req, res) => {
+exports.getAllUsers = async (req, res) => {
   try {
-    const users = readUsers();
-    // Don't send passwords
-    const usersWithoutPasswords = users.map(({ password, ...user }) => user);
-    
+    const users = await User.find().sort({ createdAt: -1 });
     res.json({
       success: true,
       count: users.length,
-      data: usersWithoutPasswords
+      data: users.map(toUserResponse)
     });
   } catch (error) {
     res.status(500).json({
@@ -74,25 +99,20 @@ exports.getAllUsers = (req, res) => {
   }
 };
 
-// READ - Get user by ID
-exports.getUserById = (req, res) => {
+exports.getUserById = async (req, res) => {
   try {
-    const users = readUsers();
-    const user = users.find(user => user.id === req.params.id);
+    const user = await User.findById(req.params.id);
 
     if (!user) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         success: false,
-        message: "User not found" 
+        message: "User not found"
       });
     }
-
-    // Don't send password
-    const { password, ...userResponse } = user;
 
     res.json({
       success: true,
-      data: userResponse
+      data: toUserResponse(user)
     });
   } catch (error) {
     res.status(500).json({
@@ -103,39 +123,29 @@ exports.getUserById = (req, res) => {
   }
 };
 
-// UPDATE - Update user by ID
-exports.updateUser = (req, res) => {
+exports.updateUser = async (req, res) => {
   try {
-    const users = readUsers();
     const { name, email, password } = req.body;
+    const user = await User.findById(req.params.id);
 
-    const index = users.findIndex(user => user.id === req.params.id);
-
-    if (index === -1) {
-      return res.status(404).json({ 
+    if (!user) {
+      return res.status(404).json({
         success: false,
-        message: "User not found" 
+        message: "User not found"
       });
     }
 
-    // Update user
-    users[index] = {
-      ...users[index],
-      name: name || users[index].name,
-      email: email || users[index].email,
-      password: password || users[index].password,
-      updatedAt: new Date().toISOString()
-    };
+    if (name) user.name = name.trim();
+    if (email) user.email = email.toLowerCase().trim();
+    if (password) user.password = await bcrypt.hash(password, 10);
+    if (req.file) user.profilePic = `/uploads/profiles/${req.file.filename}`;
 
-    writeUsers(users);
-
-    // Don't send password back
-    const { password: _, ...userResponse } = users[index];
+    await user.save();
 
     res.json({
       success: true,
       message: "User updated successfully",
-      data: userResponse
+      data: toUserResponse(user)
     });
   } catch (error) {
     res.status(500).json({
@@ -146,29 +156,21 @@ exports.updateUser = (req, res) => {
   }
 };
 
-// DELETE - Delete user by ID
-exports.deleteUser = (req, res) => {
+exports.deleteUser = async (req, res) => {
   try {
-    const users = readUsers();
-    const index = users.findIndex(user => user.id === req.params.id);
+    const user = await User.findByIdAndDelete(req.params.id);
 
-    if (index === -1) {
-      return res.status(404).json({ 
+    if (!user) {
+      return res.status(404).json({
         success: false,
-        message: "User not found" 
+        message: "User not found"
       });
     }
-
-    const deletedUser = users.splice(index, 1)[0];
-    writeUsers(users);
-
-    // Don't send password back
-    const { password, ...userResponse } = deletedUser;
 
     res.json({
       success: true,
       message: "User deleted successfully",
-      data: userResponse
+      data: toUserResponse(user)
     });
   } catch (error) {
     res.status(500).json({
@@ -179,39 +181,111 @@ exports.deleteUser = (req, res) => {
   }
 };
 
-// Login user
-exports.loginUser = (req, res) => {
+exports.loginUser = async (req, res) => {
   try {
-    const users = readUsers();
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         success: false,
-        message: "Email and password are required" 
+        message: "Email and password are required"
       });
     }
 
-    const user = users.find(u => u.email === email && u.password === password);
-
-    if (!user) {
-      return res.status(401).json({ 
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    if (!user || !user.password) {
+      return res.status(401).json({
         success: false,
-        message: "Invalid email or password" 
+        message: "Invalid email or password"
       });
     }
 
-    const { password: _, ...userResponse } = user;
+    const isValidPassword = await bcrypt.compare(password, user.password);
+    if (!isValidPassword) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password"
+      });
+    }
+
+    await recordSuccessfulLogin(user);
+    const token = signToken(user);
 
     res.json({
       success: true,
       message: "Login successful",
-      data: userResponse
+      token,
+      data: toUserResponse(user)
     });
   } catch (error) {
     res.status(500).json({
       success: false,
       message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({
+        success: false,
+        message: "Google credential is required"
+      });
+    }
+
+    if (!googleClient) {
+      return res.status(500).json({
+        success: false,
+        message: "Google login is not configured on server"
+      });
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+    if (!payload?.email) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Google account data"
+      });
+    }
+
+    let user = await User.findOne({ email: payload.email.toLowerCase() });
+
+    if (!user) {
+      user = await User.create({
+        name: payload.name || payload.email.split("@")[0],
+        email: payload.email.toLowerCase(),
+        profilePic: payload.picture || "",
+        googleId: payload.sub || "",
+        authProvider: "google"
+      });
+    } else {
+      user.authProvider = "google";
+      if (!user.googleId && payload.sub) user.googleId = payload.sub;
+      if (!user.profilePic && payload.picture) user.profilePic = payload.picture;
+    }
+
+    await recordSuccessfulLogin(user);
+    const token = signToken(user);
+
+    res.json({
+      success: true,
+      message: "Google login successful",
+      token,
+      data: toUserResponse(user)
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      message: "Google login failed",
       error: error.message
     });
   }
