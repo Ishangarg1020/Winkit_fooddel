@@ -3,120 +3,120 @@
     "id": 1,
     "name": "Greek Salad",
     "description": "Fresh Greek salad with feta cheese",
-    "price": 12,
-    "category": "Salad",
-    "image": "food_1.png"
+    "price": 250,
+    "category": "Appetizers",
+    "image": "/images/food_1.png"
   },
   {
     "id": 2,
     "name": "Veg Salad",
-    "description": "Healthy vegetable salad",
-    "price": 18,
-    "category": "Salad",
-    "image": "food_2.png"
+    "description": "Healthy vegetable salad with fresh greens",
+    "price": 180,
+    "category": "Appetizers",
+    "image": "/images/food_2.png"
   },
   {
     "id": 3,
-    "name": "Clover Salad",
-    "description": "Special clover salad mix",
-    "price": 16,
-    "category": "Salad",
-    "image": "food_3.png"
+    "name": "Caesar Salad",
+    "description": "Special caesar salad with parmesan",
+    "price": 220,
+    "category": "Appetizers",
+    "image": "/images/food_3.png"
   },
   {
     "id": 4,
     "name": "Chicken Salad",
     "description": "Grilled chicken with fresh greens",
-    "price": 24,
-    "category": "Salad",
-    "image": "food_4.png"
+    "price": 320,
+    "category": "Appetizers",
+    "image": "/images/food_4.png"
   },
   {
     "id": 5,
-    "name": "Lasagna Rolls",
-    "description": "Delicious lasagna rolls",
-    "price": 14,
-    "category": "Rolls",
-    "image": "food_5.png"
+    "name": "Butter Chicken",
+    "description": "Creamy butter chicken with rice",
+    "price": 350,
+    "category": "Main Course",
+    "image": "/images/food_5.png"
   },
   {
     "id": 6,
-    "name": "Peri Peri Rolls",
-    "description": "Spicy peri peri rolls",
-    "price": 12,
-    "category": "Rolls",
-    "image": "food_6.png"
+    "name": "Biryani",
+    "description": "Fragrant biryani with meat",
+    "price": 280,
+    "category": "Main Course",
+    "image": "/images/food_6.png"
   },
   {
     "id": 7,
-    "name": "Chicken Rolls",
-    "description": "Tender chicken rolls",
-    "price": 20,
-    "category": "Rolls",
-    "image": "food_7.png"
+    "name": "Chicken Tikka",
+    "description": "Grilled chicken tikka masala",
+    "price": 320,
+    "category": "Main Course",
+    "image": "/images/food_7.png"
   },
   {
     "id": 8,
-    "name": "Veg Rolls",
-    "description": "Fresh vegetable rolls",
-    "price": 15,
-    "category": "Rolls",
-    "image": "food_8.png"
+    "name": "Tandoori Chicken",
+    "description": "Spicy tandoori chicken",
+    "price": 300,
+    "category": "Main Course",
+    "image": "/images/food_8.png"
   },
   {
     "id": 9,
-    "name": "Ripple Ice Cream",
-    "description": "Creamy ripple ice cream",
-    "price": 14,
-    "category": "Deserts",
-    "image": "food_9.png"
+    "name": "Margherita Pizza",
+    "description": "Classic Italian pizza with cheese",
+    "price": 350,
+    "category": "Main Course",
+    "image": "/images/food_9.png"
   },
   {
     "id": 10,
-    "name": "Fruit Ice Cream",
-    "description": "Fresh fruit ice cream",
-    "price": 22,
-    "category": "Deserts",
-    "image": "food_10.png"
+    "name": "Pepperoni Pizza",
+    "description": "Spicy pepperoni pizza",
+    "price": 380,
+    "category": "Main Course",
+    "image": "/images/food_10.png"
   },
   {
     "id": 11,
-    "name": "Margherita Pizza",
-    "description": "Classic Italian pizza with cheese",
-    "price": 25,
-    "category": "Pizza",
-    "image": "food_11.png"
+    "name": "Brownie",
+    "description": "Chocolate brownie with ice cream",
+    "price": 150,
+    "category": "Dessert",
+    "image": "/images/food_11.png"
   },
   {
     "id": 12,
-    "name": "Pepperoni Pizza",
-    "description": "Spicy pepperoni pizza",
-    "price": 28,
-    "category": "Pizza",
-    "image": "food_12.png"
+    "name": "Cheesecake",
+    "description": "Creamy cheesecake slice",
+    "price": 200,
+    "category": "Dessert",
+    "image": "/images/food_12.png"
   },
   {
-    "id": "3c7b352a-002e-4086-ad74-90012ec63684",
-    "name": "Cheeseburger",
-    "description": "Delicious cheeseburger with fries",
-    "price": 16.99,
-    "category": "Burger",
-    "image": "food_13.png"
+    "id": 13,
+    "name": "Ice Cream",
+    "description": "Vanilla ice cream with toppings",
+    "price": 120,
+    "category": "Dessert",
+    "image": "/images/food_13.png"
   },
   {
-    "id": "62157bef-b63e-497f-a0a9-0af1bf1feaf6",
-    "name": "pizza",
-    "description": "",
-    "price": 250,
-    "category": "Pizza",
-    "image": "food_14.png"
+    "id": 14,
+    "name": "Coca Cola",
+    "description": "Cold Coca Cola 330ml",
+    "price": 60,
+    "category": "Beverages",
+    "image": "/images/food_14.png"
   },
   {
-    "id": "85d1e8fd-8e75-426e-864c-73f7a4ffb152",
-    "name": "Margherita Pizza",
-    "description": "Classic Italian pizza",
-    "price": 12.99,
-    "category": "pizza",
-    "image": "pizza.jpg"
+    "id": 15,
+    "name": "Fresh Orange Juice",
+    "description": "Fresh squeezed orange juice",
+    "price": 80,
+    "category": "Beverages",
+    "image": "/images/food_15.png"
   }
 ]

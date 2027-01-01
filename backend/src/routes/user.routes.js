@@ -5,6 +5,7 @@ const multer = require("multer");
 const router = express.Router();
 const userController = require("../controllers/user.controller");
 const authMiddleware = require("../middleware/auth.middleware");
+const { adminOnly } = require("../middleware/role.middleware");
 
 const uploadDir = path.join(__dirname, "../../public/uploads/profiles");
 if (!fs.existsSync(uploadDir)) {
@@ -31,12 +32,17 @@ const upload = multer({
 	}
 });
 
+// Public routes
 router.post("/", upload.single("profilePic"), userController.createUser);
 router.post("/login", userController.loginUser);
 router.post("/google", userController.googleLogin);
-router.get("/", authMiddleware, userController.getAllUsers);
+
+// Protected routes - requires authentication
 router.get("/:id", authMiddleware, userController.getUserById);
 router.put("/:id", authMiddleware, upload.single("profilePic"), userController.updateUser);
-router.delete("/:id", authMiddleware, userController.deleteUser);
+
+// Admin only routes
+router.get("/", authMiddleware, adminOnly, userController.getAllUsers);
+router.delete("/:id", authMiddleware, adminOnly, userController.deleteUser);
 
 module.exports = router;

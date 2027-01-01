@@ -3,7 +3,13 @@ const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/user.model");
 
-const JWT_SECRET = process.env.JWT_SECRET || "change-this-secret-in-production";
+// Validate required environment variables
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error("❌ FATAL: JWT_SECRET environment variable is not set");
+  process.exit(1);
+}
+
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1d";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || "";
 const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
@@ -12,10 +18,15 @@ const toUserResponse = (userDoc) => ({
   id: userDoc._id,
   name: userDoc.name,
   email: userDoc.email,
+  phone: userDoc.phone || "",
   profilePic: userDoc.profilePic,
+  googleId: userDoc.googleId || "",
+  role: userDoc.role || "customer",
+  address: userDoc.address || {},
   authProvider: userDoc.authProvider,
   lastLoginAt: userDoc.lastLoginAt,
   loginCount: userDoc.loginCount,
+  isActive: userDoc.isActive,
   createdAt: userDoc.createdAt,
   updatedAt: userDoc.updatedAt
 });
@@ -25,7 +36,8 @@ const signToken = (userDoc) => {
     {
       id: userDoc._id,
       email: userDoc.email,
-      name: userDoc.name
+      name: userDoc.name,
+      role: userDoc.role || "customer"
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
@@ -65,7 +77,8 @@ exports.createUser = async (req, res) => {
       email: email.toLowerCase().trim(),
       password: hashedPassword,
       profilePic,
-      authProvider: "local"
+      authProvider: "local",
+      role: "customer"
     });
 
     res.status(201).json({
@@ -228,9 +241,10 @@ exports.loginUser = async (req, res) => {
 
 exports.googleLogin = async (req, res) => {
   try {
-    const { credential } = req.body;
+    // Accept either `credential` (new Google Identity Services) or `token` (legacy)
+    const idToken = req.body?.credential || req.body?.token || req.body?.idToken;
 
-    if (!credential) {
+    if (!idToken) {
       return res.status(400).json({
         success: false,
         message: "Google credential is required"
@@ -245,7 +259,7 @@ exports.googleLogin = async (req, res) => {
     }
 
     const ticket = await googleClient.verifyIdToken({
-      idToken: credential,
+      idToken: idToken,
       audience: GOOGLE_CLIENT_ID
     });
 
@@ -265,7 +279,8 @@ exports.googleLogin = async (req, res) => {
         email: payload.email.toLowerCase(),
         profilePic: payload.picture || "",
         googleId: payload.sub || "",
-        authProvider: "google"
+        authProvider: "google",
+        role: "customer"
       });
     } else {
       user.authProvider = "google";

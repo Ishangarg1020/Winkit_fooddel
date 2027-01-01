@@ -1,4 +1,5 @@
 const FoodItem = require("../models/fooditem.model");
+const { extractOgImage } = require('../utils/og.util');
 
 exports.createFoodItem = async (req, res) => {
   try {
@@ -11,12 +12,19 @@ exports.createFoodItem = async (req, res) => {
       });
     }
 
+    // Determine final image: if a webpage URL was provided, try to extract og:image
+    let finalImage = image || "default.png";
+    if (image && typeof image === 'string' && image.startsWith('http') && !image.match(/\.(jpg|jpeg|png|gif|svg|webp)(\?.*)?$/i)) {
+      const og = await extractOgImage(image);
+      if (og) finalImage = og;
+    }
+
     const newFoodItem = await FoodItem.create({
       name,
       description: description || "",
       price: Number(price),
       category,
-      image: image || "default.png"
+      image: finalImage
     });
 
     res.status(201).json({
@@ -111,7 +119,13 @@ exports.updateFoodItem = async (req, res) => {
     foodItem.description = description !== undefined ? description : foodItem.description;
     foodItem.price = price !== undefined ? Number(price) : foodItem.price;
     foodItem.category = category || foodItem.category;
-    foodItem.image = image || foodItem.image;
+    // If image looks like a webpage, try extracting og:image
+    if (image && typeof image === 'string' && image.startsWith('http') && !image.match(/\.(jpg|jpeg|png|gif|svg|webp)(\?.*)?$/i)) {
+      const og = await extractOgImage(image);
+      foodItem.image = og || image || foodItem.image;
+    } else {
+      foodItem.image = image || foodItem.image;
+    }
     await foodItem.save();
 
     res.json({

@@ -31,6 +31,21 @@ const userSchema = new mongoose.Schema(
       enum: ["local", "google"],
       default: "local"
     },
+    role: {
+      type: String,
+      enum: ["customer", "admin"],
+      default: "customer"
+    },
+    phone: {
+      type: String,
+      default: ""
+    },
+    address: {
+      street: String,
+      city: String,
+      state: String,
+      zipCode: String
+    },
     lastLoginAt: {
       type: Date,
       default: null
@@ -38,6 +53,10 @@ const userSchema = new mongoose.Schema(
     loginCount: {
       type: Number,
       default: 0
+    },
+    isActive: {
+      type: Boolean,
+      default: true
     }
   },
   {

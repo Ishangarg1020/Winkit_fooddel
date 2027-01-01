@@ -1,6 +1,8 @@
 const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const User = require("../models/user.model");
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/foodfood";
 const FALLBACK_MONGO_URI = "mongodb://127.0.0.1:27017/foodfood";
@@ -130,6 +132,41 @@ const connectDb = async () => {
   console.log(`MongoDB connected (${usedFallback ? "fallback local" : "primary"})`);
   console.log(`MongoDB URI: ${uri.replace(/:\/\/.*@/, "://***@")}`);
   await seedFoodItemsFromJson();
+  // Local demo accounts require explicitly supplied credentials.
+  const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
+
+  const seedAdminUser = async () => {
+    try {
+      const existingByEmail = await User.findOne({ email: ADMIN_EMAIL });
+      if (existingByEmail) {
+        existingByEmail.role = "admin";
+        existingByEmail.authProvider = "local";
+        existingByEmail.isActive = true;
+        existingByEmail.password = await bcrypt.hash(ADMIN_PASSWORD, 10);
+        await existingByEmail.save();
+        console.log(`Updated user ${ADMIN_EMAIL} to role=admin`);
+        return;
+      }
+
+      const hashed = await bcrypt.hash(ADMIN_PASSWORD, 10);
+      await User.create({
+        name: "Admin",
+        email: ADMIN_EMAIL,
+        password: hashed,
+        role: "admin",
+        authProvider: "local",
+        isActive: true
+      });
+
+      console.log(`Created admin user: ${ADMIN_EMAIL}`);
+    } catch (err) {
+      console.warn("Could not seed admin user:", err.message);
+    }
+  };
+
+  await seedAdminUser();
 };
 
 module.exports = connectDb;
