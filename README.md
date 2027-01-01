@@ -1,5 +1,7 @@
 # Winkit · Food ordering and live order updates
 
+> A customer places a dinner order. Kitchen staff can update its progress in the admin portal, and the customer can follow those changes from a separate screen.
+
 Customers can browse dishes, create orders, check their status and leave reviews. An admin portal supports menu changes, order assignment, status updates and analytics. The pages use the **FOODFOOD** display name.
 
 | Component | Responsibility |
@@ -51,3 +53,12 @@ Run `npm start`, then open [the menu](http://localhost:3001/menu.html), [custome
 - [ ] **Order ledger** — Keep who changed a status, the previous state and a timestamp, with rules for allowed transitions.
 - [ ] **Verified reviews** — Accept one review per fulfilled order and give customers a visible dispute process.
 - [ ] **Service dashboard** — Track failed checkouts, stale order states and reconnect delays with synthetic test orders.
+
+### AI ideas for future development
+
+- [ ] **Order delay alerts** — Predict dispatch delays from the current queue, dish mix and recent kitchen times. Send an estimate only when the delay is likely to affect the promised window.
+- [ ] **Kitchen demand forecast** — Forecast quantities by dish and hour from previous orders. Compare the estimate with actual demand so the chef can adjust tomorrow’s prep.
+- [ ] **Review analysis** — Group feedback by dish and issue, such as cold fries or missing sides. Show trends per hundred orders and link back to individual reviews for staff to check.
+- [ ] **Order support assistant** — Answer “Where is my order?” from the signed-in customer’s latest recorded events. Show the update time, and offer a staff handoff if tracking is stale.
+
+**How to test the first prototype.** Replay a day of fictional orders and compare the delay model with a simple average by dish. Track both minutes of error and how many unnecessary alerts customers would receive.
